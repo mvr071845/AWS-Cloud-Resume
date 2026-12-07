@@ -8,6 +8,106 @@
 
 const API_ENDPOINT = "YOUR_API_GATEWAY_INVOKE_URL";
 const LOCAL_FALLBACK_LABEL = "1 (Local Preview)";
+const REQUEST_TIMEOUT_MS = 6000;
+const SESSION_COUNTED_KEY = "cloudresume_session_counted";
+const LAST_COUNT_KEY = "cloudresume_last_count";
+const SESSION_ID_KEY = "cloudresume_session_id";
+
+let isPageShowListenerBound = false;
+
+/**
+ * Safely reads a value from sessionStorage without throwing under storage restrictions.
+ * @param {string} key
+ * @returns {string | null}
+ */
+function readSessionStorage(key) {
+  try {
+    if (typeof window === "undefined" || !("sessionStorage" in window)) {
+      return null;
+    }
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Safely writes a value to sessionStorage without throwing under storage restrictions.
+ * @param {string} key
+ * @param {string} value
+ */
+function writeSessionStorage(key, value) {
+  try {
+    if (typeof window === "undefined" || !("sessionStorage" in window)) {
+      return;
+    }
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors (e.g., private browsing or disabled storage)
+  }
+}
+
+/**
+ * Generates a unique identifier string for the current tab session.
+ * @returns {string}
+ */
+function generateSessionId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Returns the persisted tab session ID, creating and storing one once per tab session.
+ * @returns {string}
+ */
+function getOrCreateSessionId() {
+  const existingId = readSessionStorage(SESSION_ID_KEY);
+  if (existingId) {
+    return existingId;
+  }
+
+  const newId = generateSessionId();
+  writeSessionStorage(SESSION_ID_KEY, newId);
+  return newId;
+}
+
+/**
+ * Reads and validates the cached visitor count from sessionStorage.
+ * @returns {number | null}
+ */
+function getCachedVisitorCount() {
+  const raw = readSessionStorage(LAST_COUNT_KEY);
+  if (raw === null || raw.trim() === "") {
+    return null;
+  }
+
+  const parsed = Number(raw);
+  if (Number.isFinite(parsed) && parsed >= 0) {
+    return Math.floor(parsed);
+  }
+
+  return null;
+}
+
+/**
+ * Creates a request timeout AbortSignal matching the existing 6-second timeout.
+ * @returns {AbortSignal | undefined}
+ */
+function createRequestTimeoutSignal() {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+    return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  }
+  return undefined;
+}
 
 /**
  * Checks whether the API endpoint constant has been configured with a live URL.
@@ -95,7 +195,75 @@ function renderVisitorCount(countEl, targetCount) {
 }
 
 /**
- * Fetches the live visitor count or applies a clean fallback label on local preview / failure.
+ * Sends a visitor counter API request and extracts the validated numeric count.
+ * @param {RequestInit} requestOptions
+ * @returns {Promise<number>}
+ */
+async function requestVisitorCount(requestOptions) {
+  const fetchOptions = {
+    ...requestOptions,
+  };
+
+  const timeoutSignal = createRequestTimeoutSignal();
+  if (timeoutSignal) {
+    fetchOptions.signal = timeoutSignal;
+  }
+
+  const response = await fetch(API_ENDPOINT, fetchOptions);
+  if (!response.ok) {
+    throw new Error(`Visitor counter HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  const count = extractVisitorCount(data);
+
+  if (count === null) {
+    throw new Error("Visitor counter payload missing 'views' or 'count'");
+  }
+
+  return count;
+}
+
+/**
+ * Renders the cached session count when available, or falls back to the local preview label.
+ * @param {HTMLElement} countEl
+ */
+function applyVisitorCounterFallback(countEl) {
+  const cachedCount = getCachedVisitorCount();
+  if (cachedCount !== null) {
+    countEl.dataset.state = "cached";
+    renderVisitorCount(countEl, cachedCount);
+    return;
+  }
+
+  countEl.textContent = LOCAL_FALLBACK_LABEL;
+  countEl.dataset.state = "fallback";
+}
+
+/**
+ * Fetches the latest visitor count using a read-only GET request without incrementing.
+ * @param {HTMLElement} countEl
+ */
+async function refreshVisitorCountReadOnly(countEl) {
+  try {
+    const count = await requestVisitorCount({
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    writeSessionStorage(LAST_COUNT_KEY, String(count));
+    countEl.dataset.state = "live";
+    renderVisitorCount(countEl, count);
+  } catch {
+    applyVisitorCounterFallback(countEl);
+  }
+}
+
+/**
+ * Fetches or refreshes the visitor count once per tab session with graceful fallback.
  */
 async function initVisitorCounter() {
   const countEl = document.getElementById("visitor-count");
@@ -103,42 +271,61 @@ async function initVisitorCounter() {
     return;
   }
 
+  const sessionId = getOrCreateSessionId();
+
   if (!isEndpointConfigured(API_ENDPOINT)) {
     countEl.textContent = LOCAL_FALLBACK_LABEL;
     countEl.dataset.state = "preview";
     return;
   }
 
+  const hasCountedSession = readSessionStorage(SESSION_COUNTED_KEY) === "true";
+  if (hasCountedSession) {
+    await refreshVisitorCountReadOnly(countEl);
+    return;
+  }
+
   try {
-    const fetchOptions = {
-      method: "GET",
+    const count = await requestVisitorCount({
+      method: "POST",
       headers: {
         Accept: "application/json",
+        "Content-Type": "application/json",
       },
-    };
+      body: JSON.stringify({ sessionId }),
+    });
 
-    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
-      fetchOptions.signal = AbortSignal.timeout(6000);
-    }
-
-    const response = await fetch(API_ENDPOINT, fetchOptions);
-    if (!response.ok) {
-      throw new Error(`Visitor counter HTTP ${response.status}`);
-    }
-
-    const data = await response.json();
-    const count = extractVisitorCount(data);
-
-    if (count === null) {
-      throw new Error("Visitor counter payload missing 'views' or 'count'");
-    }
-
+    writeSessionStorage(SESSION_COUNTED_KEY, "true");
+    writeSessionStorage(LAST_COUNT_KEY, String(count));
     countEl.dataset.state = "live";
     renderVisitorCount(countEl, count);
   } catch {
     countEl.textContent = LOCAL_FALLBACK_LABEL;
     countEl.dataset.state = "fallback";
   }
+}
+
+/**
+ * Refreshes the visitor count with a read-only GET when restored from Back/Forward Cache.
+ */
+function initPageShowRefresh() {
+  if (isPageShowListenerBound) {
+    return;
+  }
+
+  isPageShowListenerBound = true;
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) {
+      return;
+    }
+
+    const countEl = document.getElementById("visitor-count");
+    if (!countEl || !isEndpointConfigured(API_ENDPOINT)) {
+      return;
+    }
+
+    refreshVisitorCountReadOnly(countEl);
+  });
 }
 
 /**
@@ -245,5 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initNavigationState();
   initPrintAction();
   initPlaceholderLinks();
+  initPageShowRefresh();
   initVisitorCounter();
 });
