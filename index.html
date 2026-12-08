@@ -436,26 +436,28 @@
           </div>
 
           <div class="pipeline-flow">
-            <div class="pipeline-node">
-              <span class="node-tag">Client</span>
-              <span class="node-name">User Browser</span>
-              <span class="node-sub">HTTPS &amp; Fetch()</span>
-            </div>
+            <div class="pipeline-group" role="group" aria-label="Static Edge Path">
+              <div class="pipeline-node">
+                <span class="node-tag">Client</span>
+                <span class="node-name">User Browser</span>
+                <span class="node-sub">HTTPS &amp; Fetch()</span>
+              </div>
 
-            <div class="pipeline-arrow" aria-hidden="true"></div>
+              <div class="pipeline-arrow" aria-hidden="true"></div>
 
-            <div class="pipeline-node">
-              <span class="node-tag">Node 01 &bull; CDN</span>
-              <span class="node-name">Amazon CloudFront (HTTPS)</span>
-              <span class="node-sub">TLS Edge Cache</span>
-            </div>
+              <div class="pipeline-node">
+                <span class="node-tag">Node 01 &bull; CDN</span>
+                <span class="node-name">Amazon CloudFront (HTTPS)</span>
+                <span class="node-sub">TLS Edge Cache</span>
+              </div>
 
-            <div class="pipeline-arrow" aria-hidden="true"></div>
+              <div class="pipeline-arrow" aria-hidden="true"></div>
 
-            <div class="pipeline-node">
-              <span class="node-tag">Node 02 &bull; Origin</span>
-              <span class="node-name">Amazon S3</span>
-              <span class="node-sub">Static Asset Bucket</span>
+              <div class="pipeline-node">
+                <span class="node-tag">Node 02 &bull; Origin</span>
+                <span class="node-name">Amazon S3</span>
+                <span class="node-sub">Static Asset Bucket</span>
+              </div>
             </div>
 
             <div class="pipeline-split" aria-hidden="true">
@@ -464,26 +466,28 @@
               <span class="pipeline-split-line"></span>
             </div>
 
-            <div class="pipeline-node is-api">
-              <span class="node-tag">Node 03 &bull; Endpoint</span>
-              <span class="node-name">API Gateway</span>
-              <span class="node-sub">HTTPS REST &amp; CORS</span>
-            </div>
+            <div class="pipeline-group is-api" role="group" aria-label="Serverless Counter Path">
+              <div class="pipeline-node is-api">
+                <span class="node-tag">Node 03 &bull; Endpoint</span>
+                <span class="node-name">API Gateway</span>
+                <span class="node-sub">HTTPS REST &amp; CORS</span>
+              </div>
 
-            <div class="pipeline-arrow" aria-hidden="true"></div>
+              <div class="pipeline-arrow" aria-hidden="true"></div>
 
-            <div class="pipeline-node is-api">
-              <span class="node-tag">Node 04 &bull; Compute</span>
-              <span class="node-name">AWS Lambda (Python)</span>
-              <span class="node-sub">Boto3 Counter Handler</span>
-            </div>
+              <div class="pipeline-node is-api">
+                <span class="node-tag">Node 04 &bull; Compute</span>
+                <span class="node-name">AWS Lambda (Python)</span>
+                <span class="node-sub">Boto3 Counter Handler</span>
+              </div>
 
-            <div class="pipeline-arrow" aria-hidden="true"></div>
+              <div class="pipeline-arrow" aria-hidden="true"></div>
 
-            <div class="pipeline-node is-api">
-              <span class="node-tag">Node 05 &bull; State</span>
-              <span class="node-name">Amazon DynamoDB</span>
-              <span class="node-sub">Atomic UpdateItem</span>
+              <div class="pipeline-node is-api">
+                <span class="node-tag">Node 05 &bull; State</span>
+                <span class="node-name">Amazon DynamoDB</span>
+                <span class="node-sub">Atomic UpdateItem</span>
+              </div>
             </div>
           </div>
         </div>

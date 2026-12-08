@@ -1234,6 +1234,77 @@
     }
   }
 
+  @media (min-width: 768px) {
+    .pipeline-group {
+      display: contents;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .pipeline-shell {
+      min-inline-size: 0;
+      padding: 1rem;
+    }
+
+    .pipeline-flow {
+      min-inline-size: 0;
+    }
+
+    .pipeline-group {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 0.625rem;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+      padding: 0.625rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.125rem;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-padding-inline: 0.625rem;
+      scroll-snap-type: x proximity;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .pipeline-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pipeline-group.is-api {
+      border-color: var(--border-accent-subtle);
+    }
+
+    .pipeline-group .pipeline-node {
+      flex: 0 0 16rem;
+      inline-size: 16rem;
+      scroll-snap-align: start;
+    }
+
+    .pipeline-group .pipeline-arrow {
+      padding-block: 0;
+      padding-inline: 0.125rem;
+    }
+
+    .pipeline-group .pipeline-arrow::before {
+      content: "→";
+    }
+  }
+
+  @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+    .pipeline-group {
+      scroll-behavior: smooth;
+    }
+  }
+
   .pipeline-node {
     flex: 1 1 0;
     min-inline-size: 0;
@@ -1895,6 +1966,7 @@
   html.theme-transitions-ready .pipeline-header,
   html.theme-transitions-ready .pipeline-title,
   html.theme-transitions-ready .pipeline-legend,
+  html.theme-transitions-ready .pipeline-group,
   html.theme-transitions-ready .pipeline-node,
   html.theme-transitions-ready .node-tag,
   html.theme-transitions-ready .node-name,
@@ -1981,6 +2053,7 @@
 @media (forced-colors: active) {
   .member-card,
   .arch-card,
+  .pipeline-group,
   .pipeline-node,
   .counter-widget,
   .resume-sheet,
@@ -2110,6 +2183,10 @@
     margin-inline: 0;
     padding-inline: 0;
     overflow: visible;
+  }
+
+  .pipeline-group {
+    display: contents;
   }
 
   .arch-card {
