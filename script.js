@@ -1,5 +1,5 @@
 /**
- * Shared client-side logic for AWS Cloud Resume Challenge — Group 4
+ * Shared client-side logic for AWS Cloud Resume Challenge — Group 6
  * Handles:
  *  1. AWS API Gateway live visitor counter fetch with graceful local preview fallback
  *  2. Navigation active section state tracking (scrollspy / hash sync)
