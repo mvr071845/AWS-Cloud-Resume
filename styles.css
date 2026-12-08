@@ -60,6 +60,10 @@
   --btn-primary-shadow: 0 8px 18px -6px rgba(17, 24, 39, 0.34), 0 2px 6px -1px rgba(17, 24, 39, 0.16);
   --icon-btn-hover-color: #111827;
   --icon-btn-hover-border: #111827;
+  --theme-toggle-hover-bg: #FEF3C7;
+  --theme-toggle-active-bg: #FDE68A;
+  --theme-toggle-hover-border: var(--border-accent);
+  --theme-toggle-hover-color: var(--accent-text);
 
   /* Layout */
   --container-max: 1720px;
@@ -112,6 +116,10 @@
   --btn-primary-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
   --icon-btn-hover-color: #F3F4F6;
   --icon-btn-hover-border: #D97706;
+  --theme-toggle-hover-bg: #332517;
+  --theme-toggle-active-bg: #3F2D1B;
+  --theme-toggle-hover-border: rgba(245, 158, 11, 0.56);
+  --theme-toggle-hover-color: #FBBF24;
 }
 
 /* ==========================================================================
@@ -451,13 +459,21 @@
     background-color: var(--bg-page);
     color: var(--text-secondary);
     cursor: pointer;
+    touch-action: manipulation;
     transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
   }
 
-  .theme-toggle-btn:hover {
-    color: var(--accent-text);
-    background-color: var(--bg-accent-soft);
-    border-color: var(--border-accent);
+  .theme-toggle-btn:hover,
+  .theme-toggle-btn:focus-visible {
+    color: var(--theme-toggle-hover-color);
+    background-color: var(--theme-toggle-hover-bg);
+    border-color: var(--theme-toggle-hover-border);
+  }
+
+  .theme-toggle-btn:active {
+    color: var(--theme-toggle-hover-color);
+    background-color: var(--theme-toggle-active-bg);
+    border-color: var(--theme-toggle-hover-border);
   }
 
   .theme-icon-stack {
