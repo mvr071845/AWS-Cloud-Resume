@@ -4,25 +4,34 @@
    Design Tokens
    ========================================================================== */
 :root {
-  /* Palette */
+  color-scheme: light;
+
+  /* Palette (Light Theme - Default) */
   --bg-page: #F8FAFC;
   --bg-surface: #FFFFFF;
+  --bg-navbar: #FFFFFF;
+  --bg-section: #FFFFFF;
+  --bg-arch-card: #F8FAFC;
   --bg-subtle: #F1F5F9;
   --bg-accent-soft: #FFFBEB;
+  --bg-accent-hover: #FEF3C7;
   --bg-live-soft: #F0FDF4;
 
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
   --border-accent: #FCD34D;
+  --border-accent-subtle: rgba(217, 119, 6, 0.28);
 
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
   --text-inverse: #FFFFFF;
+  --counter-label-color: #303846;
 
   --accent: #D97706;
   --accent-text: #B45309;
   --accent-badge-text: #92400E;
+  --back-to-top-text: #B45309;
 
   --status-live: #16A34A;
   --status-live-ring: rgba(22, 163, 74, 0.28);
@@ -45,12 +54,64 @@
   /* Buttons */
   --btn-primary-bg: #111827;
   --btn-primary-hover: #263449;
+  --btn-primary-border: #111827;
+  --btn-primary-hover-border: #263449;
+  --btn-primary-text: #FFFFFF;
   --btn-primary-shadow: 0 8px 18px -6px rgba(17, 24, 39, 0.34), 0 2px 6px -1px rgba(17, 24, 39, 0.16);
+  --icon-btn-hover-color: #111827;
+  --icon-btn-hover-border: #111827;
 
   /* Layout */
   --container-max: 1720px;
   --resume-max: 82rem;
   --header-height: 4.25rem;
+}
+
+:root[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+
+  --bg-page: #111318;
+  --bg-surface: #1D232D;
+  --bg-navbar: #171A21;
+  --bg-section: #151922;
+  --bg-arch-card: #1D232D;
+  --bg-subtle: #252C38;
+  --bg-accent-soft: rgba(217, 119, 6, 0.14);
+  --bg-accent-hover: rgba(217, 119, 6, 0.24);
+  --bg-live-soft: rgba(22, 163, 74, 0.16);
+
+  --border-subtle: #343B47;
+  --border-strong: #464F60;
+  --border-accent: rgba(245, 158, 11, 0.42);
+  --border-accent-subtle: rgba(217, 119, 6, 0.36);
+
+  --text-primary: #F3F4F6;
+  --text-secondary: #AAB3C0;
+  --text-muted: #939EAD;
+  --text-inverse: #FFFFFF;
+  --counter-label-color: #D1D5DB;
+
+  --accent: #D97706;
+  --accent-text: #F59E0B;
+  --accent-badge-text: #FCD34D;
+  --back-to-top-text: #FCD34D;
+
+  --status-live: #16A34A;
+  --status-live-ring: rgba(22, 163, 74, 0.38);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.16);
+  --shadow-hover: 0 16px 28px -10px rgba(0, 0, 0, 0.55), 0 6px 12px -4px rgba(0, 0, 0, 0.35);
+
+  --btn-primary-bg: #262E3B;
+  --btn-primary-hover: #323C4D;
+  --btn-primary-border: #4B5565;
+  --btn-primary-hover-border: #64748B;
+  --btn-primary-text: #F3F4F6;
+  --btn-primary-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+  --icon-btn-hover-color: #F3F4F6;
+  --icon-btn-hover-border: #D97706;
 }
 
 /* ==========================================================================
@@ -61,6 +122,7 @@
     box-sizing: border-box;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    background-color: var(--bg-page);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -260,7 +322,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 50;
-    background-color: var(--bg-surface);
+    background-color: var(--bg-navbar);
     border-block-end: 1px solid var(--border-subtle);
   }
 
@@ -353,8 +415,71 @@
   }
 
   .nav-link[href="#live-counter"]:hover {
-    background-color: #FEF3C7;
+    background-color: var(--bg-accent-hover);
     color: var(--text-primary);
+  }
+
+  /* Compact Theme Toggle Capsule */
+  .theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.375rem;
+    min-inline-size: 2.5rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-page);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+  }
+
+  .theme-toggle-btn:hover {
+    color: var(--accent-text);
+    background-color: var(--bg-accent-soft);
+    border-color: var(--border-accent);
+  }
+
+  .theme-icon-stack {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .theme-icon {
+    position: absolute;
+    inset: 0;
+    transition: opacity 250ms ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-icon {
+      transition: opacity 250ms ease, transform 250ms ease;
+    }
+  }
+
+  .theme-icon-sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .theme-icon-moon {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.7);
+  }
+
+  :root[data-theme="dark"] .theme-icon-sun {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
+  }
+
+  :root[data-theme="dark"] .theme-icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
   }
 
   .nav-link[aria-current="location"],
@@ -376,7 +501,7 @@
   .hero-section {
     padding-block: clamp(1.75rem, 3vw, 2.75rem) clamp(1.5rem, 2.6vw, 2.25rem);
     border-block-end: 1px solid var(--border-subtle);
-    background-color: var(--bg-surface);
+    background-color: var(--bg-section);
   }
 
   .hero-layout {
@@ -486,10 +611,11 @@
 
   .counter-label {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--counter-label-color);
     white-space: nowrap;
   }
 
@@ -542,11 +668,6 @@
 
     .counter-status {
       gap: 0.375rem;
-    }
-
-    .counter-label {
-      font-size: 0.6875rem;
-      letter-spacing: 0.05em;
     }
 
     .counter-readout {
@@ -625,7 +746,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    transition: background-color 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
 
   @supports (grid-template-rows: subgrid) {
@@ -773,8 +894,8 @@
   }
 
   .linkedin-btn:hover {
-    color: var(--btn-primary-bg);
-    border-color: var(--btn-primary-bg);
+    color: var(--icon-btn-hover-color);
+    border-color: var(--icon-btn-hover-border);
     background-color: var(--bg-subtle);
     box-shadow: var(--shadow-sm);
   }
@@ -788,8 +909,8 @@
     min-block-size: 2.625rem;
     padding: 0.5625rem 1.25rem;
     background-color: var(--btn-primary-bg);
-    color: var(--text-inverse);
-    border: 1px solid var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid var(--btn-primary-border);
     border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
@@ -799,7 +920,7 @@
 
   .resume-btn:hover {
     background-color: var(--btn-primary-hover);
-    border-color: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover-border);
     box-shadow: var(--btn-primary-shadow);
   }
 
@@ -823,7 +944,7 @@
      Cloud Architecture Strip
      ======================================================================== */
   .architecture-section {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-section);
   }
 
   .pipeline-shell {
@@ -1036,7 +1157,7 @@
     align-content: start;
     gap: 0.625rem;
     padding: 1.375rem;
-    background-color: var(--bg-page);
+    background-color: var(--bg-arch-card);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
   }
@@ -1064,7 +1185,7 @@
      Individual Resume Page Layout
      ======================================================================== */
   .resume-topbar {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-navbar);
     border-block-end: 1px solid var(--border-subtle);
     position: sticky;
     inset-block-start: 0;
@@ -1109,8 +1230,8 @@
     min-block-size: 2.625rem;
     padding: 0.5625rem 1.25rem;
     background-color: var(--btn-primary-bg);
-    color: var(--text-inverse);
-    border: 1px solid var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid var(--btn-primary-border);
     border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
@@ -1119,7 +1240,7 @@
 
   .print-btn:hover {
     background-color: var(--btn-primary-hover);
-    border-color: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover-border);
     box-shadow: var(--btn-primary-shadow);
   }
 
@@ -1425,7 +1546,7 @@
      Site Footer
      ======================================================================== */
   .site-footer {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-navbar);
     border-block-start: 1px solid var(--border-subtle);
     padding-block: 1.75rem;
   }
@@ -1463,22 +1584,92 @@
 
   .nav-link.back-to-top {
     background-color: var(--bg-accent-soft);
-    border: 1px solid rgba(217, 119, 6, 0.28);
-    color: var(--accent-text);
+    border: 1px solid var(--border-accent-subtle);
+    color: var(--back-to-top-text);
     cursor: pointer;
     transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease;
   }
 
   .nav-link.back-to-top:hover,
   .nav-link.back-to-top:focus-visible {
-    background-color: #FEF3C7;
+    background-color: var(--bg-accent-hover);
     border-color: var(--border-accent);
     color: var(--accent-badge-text);
+  }
+
+  /* Smooth Theme Color Transitions (activated after initial paint) */
+  html.theme-transitions-ready,
+  html.theme-transitions-ready body,
+  html.theme-transitions-ready h1,
+  html.theme-transitions-ready h2,
+  html.theme-transitions-ready h3,
+  html.theme-transitions-ready .site-header,
+  html.theme-transitions-ready .site-brand,
+  html.theme-transitions-ready .brand-group,
+  html.theme-transitions-ready .hero-section,
+  html.theme-transitions-ready .hero-subtitle,
+  html.theme-transitions-ready .section-kicker,
+  html.theme-transitions-ready .section-lead,
+  html.theme-transitions-ready .architecture-section,
+  html.theme-transitions-ready .site-footer,
+  html.theme-transitions-ready .footer-text,
+  html.theme-transitions-ready .eyebrow-tag,
+  html.theme-transitions-ready .counter-widget,
+  html.theme-transitions-ready .counter-label,
+  html.theme-transitions-ready .counter-divider,
+  html.theme-transitions-ready #visitor-count,
+  html.theme-transitions-ready .counter-accent-badge,
+  html.theme-transitions-ready .member-avatar,
+  html.theme-transitions-ready .member-name,
+  html.theme-transitions-ready .member-roll,
+  html.theme-transitions-ready .role-badge,
+  html.theme-transitions-ready .member-bio,
+  html.theme-transitions-ready .skill-tag,
+  html.theme-transitions-ready .member-card-footer,
+  html.theme-transitions-ready .pipeline-shell,
+  html.theme-transitions-ready .pipeline-header,
+  html.theme-transitions-ready .pipeline-title,
+  html.theme-transitions-ready .pipeline-legend,
+  html.theme-transitions-ready .pipeline-node,
+  html.theme-transitions-ready .node-tag,
+  html.theme-transitions-ready .node-name,
+  html.theme-transitions-ready .node-sub,
+  html.theme-transitions-ready .pipeline-arrow,
+  html.theme-transitions-ready .pipeline-split-badge,
+  html.theme-transitions-ready .arch-card,
+  html.theme-transitions-ready .arch-card-index,
+  html.theme-transitions-ready .arch-card-title,
+  html.theme-transitions-ready .arch-card-desc,
+  html.theme-transitions-ready .resume-topbar,
+  html.theme-transitions-ready .resume-sheet,
+  html.theme-transitions-ready .resume-role,
+  html.theme-transitions-ready .resume-degree,
+  html.theme-transitions-ready .resume-meta-list,
+  html.theme-transitions-ready .meta-key,
+  html.theme-transitions-ready .meta-val,
+  html.theme-transitions-ready .resume-summary-box,
+  html.theme-transitions-ready .resume-summary-label,
+  html.theme-transitions-ready .resume-summary-text,
+  html.theme-transitions-ready .contribution-list li,
+  html.theme-transitions-ready .contribution-list strong,
+  html.theme-transitions-ready .skill-group-card,
+  html.theme-transitions-ready .skill-group-title,
+  html.theme-transitions-ready .academic-card,
+  html.theme-transitions-ready .academic-card-tag,
+  html.theme-transitions-ready .academic-card-title,
+  html.theme-transitions-ready .academic-card-text,
+  html.theme-transitions-ready .education-strip,
+  html.theme-transitions-ready .education-degree,
+  html.theme-transitions-ready .education-school,
+  html.theme-transitions-ready .education-meta,
+  html.theme-transitions-ready .footer-counter-badge {
+    transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
   }
 
   /* Coarse pointer target size boost */
   @media (pointer: coarse) {
     .nav-link,
+    .theme-toggle-btn,
     .back-link,
     .print-btn,
     .resume-btn,
@@ -1486,6 +1677,7 @@
       min-block-size: 2.75rem;
     }
 
+    .theme-toggle-btn,
     .linkedin-btn {
       min-inline-size: 2.75rem;
     }
@@ -1525,6 +1717,7 @@
   .linkedin-btn,
   .resume-btn,
   .print-btn,
+  .theme-toggle-btn,
   .nav-link.back-to-top {
     border: 1px solid CanvasText;
   }

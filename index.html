@@ -4,6 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("cloudresume_theme");
+      var initialTheme = savedTheme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", initialTheme);
+      var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (colorSchemeMeta) {
+        colorSchemeMeta.content = initialTheme;
+      }
+    } catch (e) {}
+  </script>
   <title>AWS Cloud Resume Challenge — Team Portfolio Hub | Group 4</title>
   <meta name="description"
     content="BCA Semester 5 Cloud Computing Group 4 portfolio hub demonstrating static AWS S3 &amp; CloudFront delivery with a serverless API Gateway, Lambda, and DynamoDB visitor counter.">
@@ -31,6 +43,33 @@
         <ul class="site-nav-list">
           <li><a href="#team" class="nav-link">Team</a></li>
           <li><a href="#architecture" class="nav-link">Architecture</a></li>
+          <li>
+            <button
+              type="button"
+              id="theme-toggle"
+              class="theme-toggle-btn"
+              aria-label="Switch to dark theme"
+              aria-pressed="false"
+              title="Switch to dark theme"
+            >
+              <span class="theme-icon-stack" aria-hidden="true">
+                <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2"/>
+                  <path d="M12 20v2"/>
+                  <path d="m4.93 4.93 1.41 1.41"/>
+                  <path d="m17.66 17.66 1.41 1.41"/>
+                  <path d="M2 12h2"/>
+                  <path d="M20 12h2"/>
+                  <path d="m6.34 17.66-1.41 1.41"/>
+                  <path d="m19.07 4.93-1.41 1.41"/>
+                </svg>
+                <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+              </span>
+            </button>
+          </li>
           <li><a href="#live-counter" class="nav-link">Live Counter</a></li>
         </ul>
       </nav>

@@ -3,6 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("cloudresume_theme");
+      var initialTheme = savedTheme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", initialTheme);
+      var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (colorSchemeMeta) {
+        colorSchemeMeta.content = initialTheme;
+      }
+    } catch (e) {}
+  </script>
   <title>Rudrasom Banerjee — Resume | AWS Cloud Resume Challenge</title>
   <meta name="description" content="Digital resume for Rudrasom Banerjee (Roll: 13042724024), Frontend Developer &amp; Presentation Lead for Group 4's AWS Cloud Resume Challenge.">
   <link rel="preconnect" href="https://fonts.googleapis.com">

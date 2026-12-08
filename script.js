@@ -13,8 +13,13 @@ const SESSION_COUNTED_KEY = "cloudresume_session_counted";
 const LAST_COUNT_KEY = "cloudresume_last_count";
 const SESSION_ID_KEY = "cloudresume_session_id";
 
+const THEME_STORAGE_KEY = "cloudresume_theme";
+const VALID_THEMES = new Set(["light", "dark"]);
+
 let isPageShowListenerBound = false;
 let isTopScrollListenerBound = false;
+let isThemeToggleBound = false;
+let isThemeStorageBound = false;
 
 /**
  * Safely reads a value from sessionStorage without throwing under storage restrictions.
@@ -564,7 +569,100 @@ function initPlaceholderLinks() {
   }
 }
 
+/**
+ * Safely reads the stored theme preference ("light" or "dark"), defaulting to "light".
+ * @returns {"light" | "dark"}
+ */
+function readThemePreference() {
+  try {
+    if (typeof window === "undefined" || !("localStorage" in window)) {
+      return "light";
+    }
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return stored && VALID_THEMES.has(stored) ? stored : "light";
+  } catch {
+    return "light";
+  }
+}
+
+/**
+ * Safely persists the selected theme preference to localStorage.
+ * @param {"light" | "dark"} theme
+ */
+function writeThemePreference(theme) {
+  try {
+    if (typeof window === "undefined" || !("localStorage" in window)) {
+      return;
+    }
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage quota or privacy-mode errors so theme toggling keeps working.
+  }
+}
+
+/**
+ * Applies the active theme across root attributes, color-scheme meta, and toggle button state.
+ * @param {"light" | "dark"} theme
+ */
+function applyTheme(theme) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", normalized);
+
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute("content", normalized);
+  }
+
+  const toggleButton = document.getElementById("theme-toggle");
+  if (toggleButton) {
+    const isDark = normalized === "dark";
+    const nextActionLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
+    toggleButton.setAttribute("aria-pressed", String(isDark));
+    toggleButton.setAttribute("aria-label", nextActionLabel);
+    toggleButton.setAttribute("title", nextActionLabel);
+  }
+}
+
+/**
+ * Initializes the navbar Dark / Light theme toggle with localStorage persistence and cross-tab sync.
+ */
+function initThemeToggle() {
+  applyTheme(readThemePreference());
+
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(() => {
+      document.documentElement.classList.add("theme-transitions-ready");
+    });
+  } else {
+    document.documentElement.classList.add("theme-transitions-ready");
+  }
+
+  const toggleButton = document.getElementById("theme-toggle");
+  if (toggleButton && !isThemeToggleBound) {
+    isThemeToggleBound = true;
+    toggleButton.addEventListener("click", () => {
+      const current =
+        document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      const nextTheme = current === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      writeThemePreference(nextTheme);
+    });
+  }
+
+  if (!isThemeStorageBound) {
+    isThemeStorageBound = true;
+    window.addEventListener("storage", (event) => {
+      if (event.key !== THEME_STORAGE_KEY) {
+        return;
+      }
+      const nextTheme = event.newValue === "dark" ? "dark" : "light";
+      applyTheme(nextTheme);
+    });
+  }
+}
+
 function initApp() {
+  initThemeToggle();
   initNavigationState();
   initTopScrollNavigation();
   initPrintAction();
