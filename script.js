@@ -6,7 +6,7 @@
  *  3. Resume page Print / Save PDF button interaction
  */
 
-const API_ENDPOINT = "YOUR_API_GATEWAY_INVOKE_URL";
+const API_ENDPOINT = "https://jq06k0m34k.execute-api.ap-south-1.amazonaws.com/visitors";
 const LOCAL_FALLBACK_LABEL = "1 (Local Preview)";
 const REQUEST_TIMEOUT_MS = 6000;
 const SESSION_COUNTED_KEY = "cloudresume_session_counted";
@@ -102,11 +102,30 @@ function getCachedVisitorCount() {
  * Creates a request timeout AbortSignal matching the existing 6-second timeout.
  * @returns {AbortSignal | undefined}
  */
-function createRequestTimeoutSignal() {
-  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
-    return AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  }
-  return undefined;
+/**
+ * Creates a request timeout with support for older browsers.
+ * @returns {{ signal: AbortSignal | undefined, cleanup: Function }}
+ */
+function createRequestTimeout() {
+  const controller =
+    typeof AbortController !== "undefined"
+      ? new AbortController()
+      : null;
+
+  let timeoutId;
+
+  const timeoutPromise = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => {
+      controller?.abort();
+      reject(new Error("Visitor counter request timed out"));
+    }, REQUEST_TIMEOUT_MS);
+  });
+
+  return {
+    signal: controller?.signal,
+    timeoutPromise,
+    cleanup: () => clearTimeout(timeoutId),
+  };
 }
 
 /**
@@ -199,30 +218,41 @@ function renderVisitorCount(countEl, targetCount) {
  * @param {RequestInit} requestOptions
  * @returns {Promise<number>}
  */
+
 async function requestVisitorCount(requestOptions) {
+  const timeout = createRequestTimeout();
+
   const fetchOptions = {
     ...requestOptions,
   };
 
-  const timeoutSignal = createRequestTimeoutSignal();
-  if (timeoutSignal) {
-    fetchOptions.signal = timeoutSignal;
+  if (timeout.signal) {
+    fetchOptions.signal = timeout.signal;
   }
 
-  const response = await fetch(API_ENDPOINT, fetchOptions);
-  if (!response.ok) {
-    throw new Error(`Visitor counter HTTP ${response.status}`);
+  try {
+    const response = await Promise.race([
+      fetch(API_ENDPOINT, fetchOptions),
+      timeout.timeoutPromise,
+    ]);
+
+    if (!response.ok) {
+      throw new Error(`Visitor counter HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const count = extractVisitorCount(data);
+
+    if (count === null) {
+      throw new Error("Visitor counter payload missing 'views' or 'count'");
+    }
+
+    return count;
+  } finally {
+    timeout.cleanup();
   }
-
-  const data = await response.json();
-  const count = extractVisitorCount(data);
-
-  if (count === null) {
-    throw new Error("Visitor counter payload missing 'views' or 'count'");
-  }
-
-  return count;
 }
+
 
 /**
  * Renders the cached session count when available, or falls back to the local preview label.
