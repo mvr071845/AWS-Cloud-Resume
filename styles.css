@@ -376,7 +376,20 @@
 
   @media (min-width: 768px) {
     .site-nav-list {
-      gap: 0.5rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: nowrap;
+    }
+
+    .site-nav-list > li {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .site-header .nav-link:not([href="#live-counter"]) {
+      padding-inline: 0.125rem;
     }
   }
 
