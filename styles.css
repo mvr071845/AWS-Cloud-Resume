@@ -345,7 +345,7 @@
     gap: 0.5rem;
     font-family: var(--font-heading);
     font-weight: 800;
-    font-size: 1.0625rem;
+    font-size: 1.1875rem;
     color: var(--text-primary);
     text-decoration: none;
     letter-spacing: -0.02em;
@@ -361,8 +361,8 @@
 
   .site-brand .brand-group {
     font-family: var(--font-mono);
-    font-size: 0.875rem;
-    font-weight: 700;
+    font-size: 0.96875rem;
+    font-weight: 800;
     color: var(--text-secondary);
   }
 
@@ -535,13 +535,13 @@
 
     .site-header .site-brand {
       gap: 0.25rem;
-      font-size: 0.875rem;
+      font-size: 1rem;
       min-block-size: 2rem;
       padding-block: 0.25rem;
     }
 
     .site-header .site-brand .brand-group {
-      font-size: 0.75rem;
+      font-size: 0.84375rem;
     }
 
     .site-header .site-nav-list {
@@ -599,15 +599,15 @@
   @media (max-width: 519.98px) {
     .site-header .site-brand {
       gap: 0.1875rem;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
     }
 
     .site-header .site-brand .brand-slash {
-      font-size: 0.625rem;
+      font-size: 0.65625rem;
     }
 
     .site-header .site-brand .brand-group {
-      font-size: 0.59375rem;
+      font-size: 0.625rem;
     }
 
     .site-header .nav-link {
@@ -647,16 +647,16 @@
 
     .site-header .site-brand {
       gap: 0.125rem;
-      font-size: 0.625rem;
+      font-size: 0.671875rem;
       letter-spacing: -0.025em;
     }
 
     .site-header .site-brand .brand-slash {
-      font-size: 0.5625rem;
+      font-size: 0.59375rem;
     }
 
     .site-header .site-brand .brand-group {
-      font-size: 0.53125rem;
+      font-size: 0.5625rem;
     }
 
     .site-header .nav-link {
@@ -685,7 +685,7 @@
 
   @media (max-width: 389.98px) {
     .site-header .site-brand {
-      font-size: 0.59375rem;
+      font-size: 0.609375rem;
       letter-spacing: -0.025em;
     }
 
@@ -694,7 +694,7 @@
     }
 
     .site-header .site-brand .brand-group {
-      font-size: 0.5rem;
+      font-size: 0.515625rem;
     }
 
     .site-header .site-nav-list {
