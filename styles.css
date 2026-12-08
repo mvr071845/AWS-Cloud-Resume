@@ -1131,16 +1131,52 @@
   }
 
   .arch-cards-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 1rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-block: 0.125rem;
+    scroll-padding-inline: 1rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .arch-cards-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arch-cards-grid {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .arch-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-inline: 0;
+      padding-inline: 0;
+      padding-block: 0;
+      scroll-padding-inline: 0;
+      overflow-x: visible;
+      overflow-y: visible;
+      scroll-snap-type: none;
+      overscroll-behavior-x: auto;
+      scrollbar-width: auto;
+    }
   }
 
   @media (min-width: 768px) and (max-width: 1023px) {
-    .arch-cards-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .arch-card:last-child {
       grid-column: 1 / -1;
     }
@@ -1153,6 +1189,9 @@
   }
 
   .arch-card {
+    flex: 0 0 260px;
+    inline-size: 260px;
+    scroll-snap-align: start;
     display: grid;
     align-content: start;
     gap: 0.625rem;
@@ -1160,6 +1199,14 @@
     background-color: var(--bg-arch-card);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
+  }
+
+  @media (min-width: 768px) {
+    .arch-card {
+      flex: none;
+      inline-size: auto;
+      scroll-snap-align: none;
+    }
   }
 
   .arch-card-index {
@@ -1827,5 +1874,19 @@
   .pulse-dot::after {
     animation: none;
     display: none;
+  }
+
+  .arch-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .arch-card {
+    inline-size: auto;
+    break-inside: avoid;
   }
 }
