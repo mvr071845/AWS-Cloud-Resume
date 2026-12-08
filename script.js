@@ -14,6 +14,7 @@ const LAST_COUNT_KEY = "cloudresume_last_count";
 const SESSION_ID_KEY = "cloudresume_session_id";
 
 let isPageShowListenerBound = false;
+let isTopScrollListenerBound = false;
 
 /**
  * Safely reads a value from sessionStorage without throwing under storage restrictions.
@@ -435,6 +436,111 @@ function initNavigationState() {
 }
 
 /**
+ * Identifies the active vertical scrolling container (custom scrolled container if present,
+ * otherwise the document's root scrolling element).
+ * @returns {Element | null}
+ */
+function getScrollContainer() {
+  const docScroller =
+    document.scrollingElement || document.documentElement || document.body;
+
+  if (
+    (window.scrollY || window.pageYOffset || 0) === 0 &&
+    docScroller &&
+    docScroller.scrollTop === 0
+  ) {
+    const mainEl = document.querySelector("main");
+    if (mainEl && mainEl.scrollTop > 0 && mainEl.scrollHeight > mainEl.clientHeight) {
+      return mainEl;
+    }
+  }
+
+  return docScroller;
+}
+
+/**
+ * Prevents default anchor navigation and smoothly scrolls the active scrolling container
+ * to absolute top (0, 0) with no offsets or page reload.
+ * @param {Event} [event]
+ */
+function scrollToTop(event) {
+  if (event && typeof event.preventDefault === "function") {
+    event.preventDefault();
+  }
+
+  const scrollContainer = getScrollContainer();
+  const docScroller =
+    document.scrollingElement || document.documentElement || document.body;
+
+  if (
+    scrollContainer &&
+    scrollContainer !== docScroller &&
+    typeof scrollContainer.scrollTo === "function"
+  ) {
+    scrollContainer.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    return;
+  }
+
+  if (docScroller && typeof docScroller.scrollTo === "function") {
+    docScroller.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    return;
+  }
+
+  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+}
+
+/**
+ * Checks whether an anchor resolves to the current page (treating "/", "/index", and "/index.html" identically).
+ * @param {HTMLAnchorElement} link
+ * @returns {boolean}
+ */
+function isSamePageHomeLink(link) {
+  try {
+    const targetUrl = new URL(link.getAttribute("href") || "", window.location.href);
+    if (targetUrl.origin !== window.location.origin) {
+      return false;
+    }
+
+    const normalizePath = (pathname) =>
+      pathname.replace(/\/index(\.html)?$/, "/") || "/";
+    return normalizePath(targetUrl.pathname) === normalizePath(window.location.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Binds persistent delegated smooth scroll-to-top handling for the navbar brand logo and Back to top button.
+ */
+function initTopScrollNavigation() {
+  if (isTopScrollListenerBound) {
+    return;
+  }
+
+  isTopScrollListenerBound = true;
+  document.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement || null;
+    const trigger = target?.closest(".site-brand, .back-to-top");
+    if (!trigger) {
+      return;
+    }
+
+    if (trigger.classList.contains("site-brand") && !isSamePageHomeLink(trigger)) {
+      return;
+    }
+
+    scrollToTop(event);
+  });
+}
+
+/**
  * Wires Print / Save PDF buttons on individual resume pages.
  */
 function initPrintAction() {
@@ -458,10 +564,17 @@ function initPlaceholderLinks() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initApp() {
   initNavigationState();
+  initTopScrollNavigation();
   initPrintAction();
   initPlaceholderLinks();
   initPageShowRefresh();
   initVisitorCounter();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}

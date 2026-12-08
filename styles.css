@@ -1421,6 +1421,21 @@
     color: var(--text-primary);
   }
 
+  .nav-link.back-to-top {
+    background-color: var(--bg-accent-soft);
+    border: 1px solid rgba(217, 119, 6, 0.28);
+    color: var(--accent-text);
+    cursor: pointer;
+    transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease;
+  }
+
+  .nav-link.back-to-top:hover,
+  .nav-link.back-to-top:focus-visible {
+    background-color: #FEF3C7;
+    border-color: var(--border-accent);
+    color: var(--accent-badge-text);
+  }
+
   /* Coarse pointer target size boost */
   @media (pointer: coarse) {
     .nav-link,
@@ -1469,7 +1484,8 @@
   .skill-tag,
   .linkedin-btn,
   .resume-btn,
-  .print-btn {
+  .print-btn,
+  .nav-link.back-to-top {
     border: 1px solid CanvasText;
   }
 
