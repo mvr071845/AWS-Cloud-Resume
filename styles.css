@@ -517,15 +517,14 @@
     transform: rotate(0deg) scale(1);
   }
 
-  .nav-link[aria-current="location"],
-  .nav-link.is-active {
+  .nav-link:is([aria-current="location"], .is-active, .active) {
     color: var(--text-primary);
     font-weight: 600;
     border-block-end-color: var(--accent);
     background-color: var(--bg-accent-soft);
   }
 
-  .nav-link[href="#live-counter"]:is([aria-current="location"], .is-active) {
+  .nav-link[href="#live-counter"]:is([aria-current="location"], .is-active, .active) {
     border: 1px solid var(--accent);
     color: var(--text-primary);
   }
@@ -694,6 +693,10 @@
     .site-header .nav-link {
       padding: 0.25rem 0;
       font-size: 0.59375rem;
+    }
+
+    .site-header .nav-link:not([href="#live-counter"]):is([aria-current="location"], .is-active, .active) {
+      font-weight: 500;
     }
 
     .site-header .nav-link[href="#live-counter"] {
@@ -2118,8 +2121,7 @@
     border: 1px solid CanvasText;
   }
 
-  .nav-link[aria-current="location"],
-  .nav-link.is-active {
+  .nav-link:is([aria-current="location"], .is-active, .active) {
     border-block-end: 2px solid Highlight;
   }
 

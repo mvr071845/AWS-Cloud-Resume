@@ -366,7 +366,8 @@ function initPageShowRefresh() {
 }
 
 /**
- * Manages active state on main hub navigation jump links via click, hashchange, and IntersectionObserver.
+ * Manages persistent navbar active highlight (.active / .is-active / aria-current)
+ * unified across click navigation, URL hash changes, and IntersectionObserver scroll tracking.
  */
 function initNavigationState() {
   const navLinks = Array.from(document.querySelectorAll('.site-nav-list a[href^="#"]'));
@@ -375,12 +376,14 @@ function initNavigationState() {
   }
 
   const sectionsById = new Map();
+  const orderedIds = [];
   for (const link of navLinks) {
     const id = link.getAttribute("href")?.slice(1);
     if (!id) continue;
     const target = document.getElementById(id);
     if (target) {
       sectionsById.set(id, { link, target });
+      orderedIds.push(id);
     }
   }
 
@@ -388,50 +391,123 @@ function initNavigationState() {
     return;
   }
 
+  let currentActiveId = null;
+  let pendingTargetId = null;
+  let settleTimerId = 0;
+  let noScrollTimerId = 0;
+  let observer = null;
+  const intersectingIds = new Set();
+
   function setActiveLink(activeId) {
+    currentActiveId = activeId || null;
     for (const [id, entry] of sectionsById.entries()) {
-      if (id === activeId) {
+      const isMatch = id === activeId;
+      entry.link.classList.toggle("active", isMatch);
+      entry.link.classList.toggle("is-active", isMatch);
+      if (isMatch) {
         entry.link.setAttribute("aria-current", "location");
-        entry.link.classList.add("is-active");
       } else {
         entry.link.removeAttribute("aria-current");
-        entry.link.classList.remove("is-active");
       }
     }
   }
 
-  const initialHashId = window.location.hash.slice(1);
-  if (sectionsById.has(initialHashId)) {
-    setActiveLink(initialHashId);
-  }
-
-  for (const [id, entry] of sectionsById.entries()) {
-    entry.link.addEventListener("click", () => {
-      setActiveLink(id);
-    });
-  }
-
-  window.addEventListener("hashchange", () => {
-    const hashId = window.location.hash.slice(1);
-    if (sectionsById.has(hashId)) {
-      setActiveLink(hashId);
+  function clearPendingLock() {
+    pendingTargetId = null;
+    if (settleTimerId) {
+      clearTimeout(settleTimerId);
+      settleTimerId = 0;
     }
-  });
+    if (noScrollTimerId) {
+      clearTimeout(noScrollTimerId);
+      noScrollTimerId = 0;
+    }
+  }
 
-  if (typeof IntersectionObserver !== "undefined") {
-    const observer = new IntersectionObserver(
+  function resolveActiveSectionId() {
+    if (pendingTargetId && sectionsById.has(pendingTargetId)) {
+      return pendingTargetId;
+    }
+
+    const docEl = document.documentElement;
+    const headerBottom =
+      document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+    const isAtPageBottom =
+      window.innerHeight + window.scrollY >= docEl.scrollHeight - 4;
+
+    if (isAtPageBottom && sectionsById.has("architecture")) {
+      const archRect = sectionsById.get("architecture").target.getBoundingClientRect();
+      if (archRect.top < window.innerHeight && archRect.bottom > headerBottom) {
+        return "architecture";
+      }
+    }
+
+    let matchedId = null;
+    for (const id of orderedIds) {
+      if (intersectingIds.has(id)) {
+        matchedId = id;
+      }
+    }
+
+    return matchedId;
+  }
+
+  function syncActiveFromScroll() {
+    if (pendingTargetId) {
+      return;
+    }
+    const nextId = resolveActiveSectionId();
+    if (nextId !== currentActiveId) {
+      setActiveLink(nextId);
+    }
+  }
+
+  function lockNavigationTarget(id) {
+    clearPendingLock();
+    pendingTargetId = id;
+    setActiveLink(id);
+
+    const startScrollY = window.scrollY;
+    noScrollTimerId = window.setTimeout(() => {
+      if (Math.abs(window.scrollY - startScrollY) < 1) {
+        clearPendingLock();
+      }
+    }, 120);
+  }
+
+  function buildObserver() {
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    intersectingIds.clear();
+
+    if (typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const isMobile = window.innerWidth < 768;
+    const headerHeight =
+      document.querySelector(".site-header")?.getBoundingClientRect().height ||
+      (isMobile ? 55 : 69);
+    const topInset = Math.round(headerHeight + (isMobile ? 4 : 10));
+    const bandHeight = isMobile ? 52 : 76;
+    const bottomInset = Math.max(0, window.innerHeight - (topInset + bandHeight));
+
+    observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .toSorted((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          setActiveLink(visible[0].target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            intersectingIds.add(entry.target.id);
+          } else {
+            intersectingIds.delete(entry.target.id);
+          }
         }
+        syncActiveFromScroll();
       },
       {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.35, 0.6],
+        rootMargin: `-${topInset}px 0px -${bottomInset}px 0px`,
+        threshold: 0,
       },
     );
 
@@ -439,6 +515,77 @@ function initNavigationState() {
       observer.observe(target);
     }
   }
+
+  const initialHashId = window.location.hash.slice(1);
+  if (sectionsById.has(initialHashId)) {
+    lockNavigationTarget(initialHashId);
+  }
+
+  for (const [id, entry] of sectionsById.entries()) {
+    entry.link.addEventListener("click", () => {
+      lockNavigationTarget(id);
+    });
+  }
+
+  window.addEventListener("hashchange", () => {
+    const hashId = window.location.hash.slice(1);
+    if (sectionsById.has(hashId)) {
+      lockNavigationTarget(hashId);
+    } else if (!hashId) {
+      clearPendingLock();
+      syncActiveFromScroll();
+    }
+  });
+
+  const handleScrollSettle = () => {
+    if (!pendingTargetId) {
+      syncActiveFromScroll();
+      return;
+    }
+    clearPendingLock();
+    syncActiveFromScroll();
+  };
+
+  if ("onscrollend" in window) {
+    window.addEventListener("scrollend", handleScrollSettle, { passive: true });
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (pendingTargetId) {
+        if (noScrollTimerId) {
+          clearTimeout(noScrollTimerId);
+          noScrollTimerId = 0;
+        }
+        if (settleTimerId) {
+          clearTimeout(settleTimerId);
+        }
+        settleTimerId = window.setTimeout(handleScrollSettle, 150);
+        return;
+      }
+
+      const docEl = document.documentElement;
+      if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 4) {
+        syncActiveFromScroll();
+      } else if (currentActiveId === "architecture" && !intersectingIds.has("architecture")) {
+        syncActiveFromScroll();
+      }
+    },
+    { passive: true },
+  );
+
+  const cancelLockOnUserInput = () => {
+    if (pendingTargetId) {
+      clearPendingLock();
+      syncActiveFromScroll();
+    }
+  };
+  window.addEventListener("wheel", cancelLockOnUserInput, { passive: true });
+  window.addEventListener("touchstart", cancelLockOnUserInput, { passive: true });
+
+  buildObserver();
+  window.addEventListener("resize", buildObserver, { passive: true });
 }
 
 /**
