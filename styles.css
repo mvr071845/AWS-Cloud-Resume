@@ -779,30 +779,6 @@
     gap: 1.25rem;
   }
 
-  .eyebrow-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.3125rem 0.75rem;
-    background-color: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    color: var(--text-primary);
-    inline-size: fit-content;
-  }
-
-  .eyebrow-dot {
-    inline-size: 0.4375rem;
-    block-size: 0.4375rem;
-    border-radius: 50%;
-    background-color: var(--accent);
-    flex-shrink: 0;
-  }
-
   .hero-content {
     display: grid;
     gap: 0.875rem;
@@ -2001,7 +1977,6 @@
   html.theme-transitions-ready .architecture-section,
   html.theme-transitions-ready .site-footer,
   html.theme-transitions-ready .footer-text,
-  html.theme-transitions-ready .eyebrow-tag,
   html.theme-transitions-ready .counter-widget,
   html.theme-transitions-ready .counter-label,
   html.theme-transitions-ready .counter-divider,
@@ -2125,7 +2100,6 @@
     border-block-end: 2px solid Highlight;
   }
 
-  .eyebrow-dot,
   .pulse-dot,
   .role-badge-dot,
   .section-marker,
