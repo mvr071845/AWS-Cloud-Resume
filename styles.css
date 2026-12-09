@@ -532,6 +532,10 @@
 
   /* Single-Row Mobile Navbar (< 768px) */
   @media (max-width: 767.98px) {
+    [id] {
+      scroll-margin-block-start: calc(var(--mobile-header-height, 3.4375rem) + 0.5rem);
+    }
+
     .site-header .header-inner {
       display: flex;
       flex-direction: row;

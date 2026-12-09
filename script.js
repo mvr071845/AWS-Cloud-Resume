@@ -20,6 +20,7 @@ let isPageShowListenerBound = false;
 let isTopScrollListenerBound = false;
 let isThemeToggleBound = false;
 let isThemeStorageBound = false;
+let isMobileHeaderObserverBound = false;
 
 /**
  * Safely reads a value from sessionStorage without throwing under storage restrictions.
@@ -661,8 +662,46 @@ function initThemeToggle() {
   }
 }
 
+/**
+ * Keeps the CSS custom property `--mobile-header-height` synced to the mobile sticky
+ * navbar's actual rendered height so anchor scrolling aligns cleanly below it.
+ */
+function initMobileHeaderOffset() {
+  const root = document.documentElement;
+  const header = document.querySelector(".site-header");
+  if (!header) {
+    return;
+  }
+
+  const updateOffset = () => {
+    if (window.innerWidth >= 768) {
+      root.style.removeProperty("--mobile-header-height");
+      return;
+    }
+
+    const renderedHeight = header.getBoundingClientRect().height;
+    if (renderedHeight > 0) {
+      root.style.setProperty("--mobile-header-height", `${renderedHeight}px`);
+    }
+  };
+
+  updateOffset();
+
+  if (isMobileHeaderObserverBound) {
+    return;
+  }
+  isMobileHeaderObserverBound = true;
+
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(updateOffset);
+    observer.observe(header);
+  }
+  window.addEventListener("resize", updateOffset, { passive: true });
+}
+
 function initApp() {
   initThemeToggle();
+  initMobileHeaderOffset();
   initNavigationState();
   initTopScrollNavigation();
   initPrintAction();
