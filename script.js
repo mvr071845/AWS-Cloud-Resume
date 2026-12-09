@@ -393,10 +393,16 @@ function initNavigationState() {
 
   let currentActiveId = null;
   let pendingTargetId = null;
+  let allowScrollActivation = false;
+  let isPageSettled = false;
+  let settledScrollY = window.scrollY;
+  let settledScrollHeight = document.documentElement.scrollHeight;
   let settleTimerId = 0;
   let noScrollTimerId = 0;
   let observer = null;
   const intersectingIds = new Set();
+
+  setActiveLink(null);
 
   function setActiveLink(activeId) {
     currentActiveId = activeId || null;
@@ -453,7 +459,7 @@ function initNavigationState() {
   }
 
   function syncActiveFromScroll() {
-    if (pendingTargetId) {
+    if (!allowScrollActivation || pendingTargetId) {
       return;
     }
     const nextId = resolveActiveSectionId();
@@ -462,7 +468,12 @@ function initNavigationState() {
     }
   }
 
+  function enableScrollActivation() {
+    allowScrollActivation = true;
+  }
+
   function lockNavigationTarget(id) {
+    enableScrollActivation();
     clearPendingLock();
     pendingTargetId = id;
     setActiveLink(id);
@@ -516,11 +527,6 @@ function initNavigationState() {
     }
   }
 
-  const initialHashId = window.location.hash.slice(1);
-  if (sectionsById.has(initialHashId)) {
-    lockNavigationTarget(initialHashId);
-  }
-
   for (const [id, entry] of sectionsById.entries()) {
     entry.link.addEventListener("click", () => {
       lockNavigationTarget(id);
@@ -532,12 +538,16 @@ function initNavigationState() {
     if (sectionsById.has(hashId)) {
       lockNavigationTarget(hashId);
     } else if (!hashId) {
+      enableScrollActivation();
       clearPendingLock();
       syncActiveFromScroll();
     }
   });
 
   const handleScrollSettle = () => {
+    if (!allowScrollActivation) {
+      return;
+    }
     if (!pendingTargetId) {
       syncActiveFromScroll();
       return;
@@ -553,6 +563,19 @@ function initNavigationState() {
   window.addEventListener(
     "scroll",
     () => {
+      if (!allowScrollActivation) {
+        const docHeight = document.documentElement.scrollHeight;
+        if (
+          isPageSettled &&
+          docHeight === settledScrollHeight &&
+          Math.abs(window.scrollY - settledScrollY) > 12
+        ) {
+          enableScrollActivation();
+          syncActiveFromScroll();
+        }
+        return;
+      }
+
       if (pendingTargetId) {
         if (noScrollTimerId) {
           clearTimeout(noScrollTimerId);
@@ -575,14 +598,42 @@ function initNavigationState() {
     { passive: true },
   );
 
-  const cancelLockOnUserInput = () => {
+  const handleManualUserInput = () => {
+    const wasInactive = !allowScrollActivation;
+    enableScrollActivation();
     if (pendingTargetId) {
       clearPendingLock();
       syncActiveFromScroll();
+    } else if (wasInactive && window.scrollY > 0) {
+      syncActiveFromScroll();
     }
   };
-  window.addEventListener("wheel", cancelLockOnUserInput, { passive: true });
-  window.addEventListener("touchstart", cancelLockOnUserInput, { passive: true });
+  const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+  window.addEventListener("wheel", handleManualUserInput, { passive: true });
+  window.addEventListener("touchmove", handleManualUserInput, { passive: true });
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (scrollKeys.has(event.key)) {
+        handleManualUserInput();
+      }
+    },
+    { passive: true },
+  );
+
+  const captureSettledScroll = () => {
+    window.setTimeout(() => {
+      settledScrollY = window.scrollY;
+      settledScrollHeight = document.documentElement.scrollHeight;
+      isPageSettled = true;
+    }, 250);
+  };
+
+  if (document.readyState === "complete") {
+    captureSettledScroll();
+  } else {
+    window.addEventListener("load", captureSettledScroll, { once: true });
+  }
 
   buildObserver();
   window.addEventListener("resize", buildObserver, { passive: true });
