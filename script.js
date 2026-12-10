@@ -21,6 +21,9 @@ let isTopScrollListenerBound = false;
 let isThemeToggleBound = false;
 let isThemeStorageBound = false;
 let isMobileHeaderObserverBound = false;
+let isNavigationStateBound = false;
+let isPrintActionBound = false;
+let isPlaceholderLinksBound = false;
 
 /**
  * Safely reads a value from sessionStorage without throwing under storage restrictions.
@@ -106,12 +109,8 @@ function getCachedVisitorCount() {
 }
 
 /**
- * Creates a request timeout AbortSignal matching the existing 6-second timeout.
- * @returns {AbortSignal | undefined}
- */
-/**
- * Creates a request timeout with support for older browsers.
- * @returns {{ signal: AbortSignal | undefined, cleanup: Function }}
+ * Creates a request timeout matching REQUEST_TIMEOUT_MS with AbortController support.
+ * @returns {{ signal: AbortSignal | undefined, timeoutPromise: Promise<never>, cleanup: () => void }}
  */
 function createRequestTimeout() {
   const controller =
@@ -337,8 +336,7 @@ async function initVisitorCounter() {
     countEl.dataset.state = "live";
     renderVisitorCount(countEl, count);
   } catch {
-    countEl.textContent = LOCAL_FALLBACK_LABEL;
-    countEl.dataset.state = "fallback";
+    applyVisitorCounterFallback(countEl);
   }
 }
 
@@ -370,10 +368,15 @@ function initPageShowRefresh() {
  * unified across click navigation, URL hash changes, and IntersectionObserver scroll tracking.
  */
 function initNavigationState() {
+  if (isNavigationStateBound) {
+    return;
+  }
+
   const navLinks = Array.from(document.querySelectorAll('.site-nav-list a[href^="#"]'));
   if (navLinks.length === 0) {
     return;
   }
+  isNavigationStateBound = true;
 
   const sectionsById = new Map();
   const orderedIds = [];
@@ -748,6 +751,11 @@ function initTopScrollNavigation() {
  * Wires Print / Save PDF buttons on individual resume pages.
  */
 function initPrintAction() {
+  if (isPrintActionBound) {
+    return;
+  }
+  isPrintActionBound = true;
+
   const printButtons = document.querySelectorAll('[data-action="print-resume"]');
   for (const button of printButtons) {
     button.addEventListener("click", () => {
@@ -760,6 +768,11 @@ function initPrintAction() {
  * Prevents accidental navigation to "#" placeholder links while preserving target="_blank" markup.
  */
 function initPlaceholderLinks() {
+  if (isPlaceholderLinksBound) {
+    return;
+  }
+  isPlaceholderLinksBound = true;
+
   const placeholderLinks = document.querySelectorAll('a[href="#"]');
   for (const link of placeholderLinks) {
     link.addEventListener("click", (event) => {

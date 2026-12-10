@@ -382,18 +382,15 @@
     gap: 0.375rem 0.625rem;
   }
 
+  .site-nav-list > li {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
   @media (min-width: 768px) {
     .site-nav-list {
-      display: flex;
-      align-items: center;
       gap: 24px;
-      flex-wrap: nowrap;
-    }
-
-    .site-nav-list > li {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
     }
 
     .site-header .nav-link:not([href="#live-counter"]) {
@@ -564,17 +561,7 @@
     }
 
     .site-header .site-nav-list {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: center;
       gap: 0.75rem;
-    }
-
-    .site-header .site-nav-list > li {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
     }
 
     .site-header .nav-link {
@@ -779,6 +766,10 @@
     gap: 1.25rem;
   }
 
+  .hero-layout > * {
+    min-inline-size: 0;
+  }
+
   .hero-content {
     display: grid;
     gap: 0.875rem;
@@ -908,7 +899,8 @@
 
   @media (max-width: 639px) {
     .counter-widget {
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.5rem;
       padding: 0.625rem 0.75rem;
     }
 
@@ -918,6 +910,10 @@
 
     .counter-readout {
       gap: 0.375rem;
+    }
+
+    #live-counter #visitor-count:is([data-state="fallback"], [data-state="preview"]) {
+      font-size: clamp(0.9375rem, 3.8vw, 1.25rem) !important;
     }
 
     .counter-accent-badge {
@@ -2122,6 +2118,28 @@
     margin: 12mm 14mm;
   }
 
+  :root,
+  :root[data-theme="dark"],
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: light;
+    --bg-page: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-section: #FFFFFF;
+    --bg-arch-card: #FFFFFF;
+    --bg-subtle: #F8FAFC;
+    --bg-accent-soft: #F8FAFC;
+    --border-subtle: #CBD5E1;
+    --border-strong: #94A3B8;
+    --border-accent: #CBD5E1;
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --accent: #0F172A;
+    --accent-text: #0F172A;
+    --accent-badge-text: #0F172A;
+    --counter-label-color: #0F172A;
+  }
+
   body {
     background-color: #FFFFFF;
     color: #0F172A;
@@ -2143,6 +2161,7 @@
 
   .resume-sheet {
     inline-size: 100%;
+    background-color: #FFFFFF;
     border: 0;
     border-block-start: 2.5pt solid #0F172A;
     border-radius: 0;
@@ -2173,6 +2192,10 @@
     background-color: #FFFFFF;
     border-color: #CBD5E1;
     break-inside: avoid;
+  }
+
+  .resume-summary-box {
+    border-inline-start-color: #0F172A;
   }
 
   .resume-section {
